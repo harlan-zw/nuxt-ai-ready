@@ -22,8 +22,28 @@ jobs:
     with:
       test-command: pnpm test:ci
 
+  e2e-changes:
+    runs-on: ubuntu-24.04-arm
+    outputs:
+      docs-only: ${{ steps.diff.outputs.docs-only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - id: diff
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$PR_BASE" ] && git diff --quiet --no-renames "$PR_BASE...$PR_HEAD" -- . ':(exclude,glob)**/README.md' ':(exclude,glob)docs/**'; then
+            echo "docs-only=true" >> "$GITHUB_OUTPUT"
+          fi
+
   test-e2e:
     name: E2E (${{ matrix.shard }})
+    needs: e2e-changes
+    if: ${{ !cancelled() && needs.e2e-changes.outputs.docs-only != 'true' }}
     runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
