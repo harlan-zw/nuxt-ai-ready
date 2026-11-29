@@ -19,6 +19,28 @@ permissions:
 jobs:
   ci:
     uses: harlan-zw/nuxt-seo/.github/workflows/reusable-ci.yml@main
+    with:
+      test-command: pnpm test:ci
+
+  test-e2e:
+    name: E2E (${{ matrix.shard }})
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/2, 2/2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@v2
+        with:
+          runtime: node@lts
+          cache: true
+          install: false
+      - run: pnpm install --frozen-lockfile --trust-lockfile
+      - run: pnpm dev:prepare
+      - run: pnpm test:e2e --shard="$SHARD"
+        env:
+          SHARD: ${{ matrix.shard }}
 
   test-postgres:
     runs-on: ubuntu-24.04-arm
