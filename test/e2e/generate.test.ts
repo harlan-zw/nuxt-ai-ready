@@ -56,7 +56,16 @@ describe('nuxt generate (static build)', async () => {
       sitemap: {
         // Reproduces sitemap sites that emit canonical trailing slashes. The
         // prerender route itself is stored without one.
-        urls: ['/render-count/'],
+        urls: [
+          '/',
+          '/about',
+          '/docs/getting-started',
+          '/docs/configuration',
+          '/docs/usage',
+          '/docs/api',
+          '/docs/faq',
+          '/render-count/',
+        ],
       },
       nitro: {
         prerender: {
