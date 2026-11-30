@@ -14,19 +14,4 @@ export default defineNuxtConfig({
   aiReady: {
     debug: true,
   },
-  sitemap: {
-    sources: [
-      {
-        urls: [
-          '/',
-          '/about',
-          '/docs/getting-started',
-          '/docs/configuration',
-          '/docs/usage',
-          '/docs/api',
-          '/docs/faq',
-        ],
-      },
-    ],
-  },
 })
