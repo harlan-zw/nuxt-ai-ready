@@ -50,6 +50,9 @@ describe('nuxt generate (static build)', async () => {
     build: true,
     server: true,
     nuxtConfig: {
+      imports: {
+        autoImport: false,
+      },
       aiReady: {
         contentNegotiation: false,
       },
@@ -64,6 +67,7 @@ describe('nuxt generate (static build)', async () => {
           '/docs/usage',
           '/docs/api',
           '/docs/faq',
+          '/render-error/intentional',
           '/render-count/',
         ],
       },
@@ -182,6 +186,18 @@ describe('nuxt generate (static build)', async () => {
   })
 
   describe('static .md files', () => {
+    it('renders catch-all pages with metadata and Markdown links', async () => {
+      const html = await $fetch<string>('/docs/foo/bar', { responseType: 'text' })
+      expect(html).toContain('href="/docs/foo/bar.md"')
+
+      const markdown = await $fetch<string>('/docs/foo/bar.md', { responseType: 'text' })
+      expect(markdown).toContain('title: "Docs - /docs/foo/bar"')
+      expect(markdown).toContain('canonical_url: "https://test.example.com/docs/foo/bar"')
+
+      const llmsTxt = await $fetch<string>('/llms.txt', { responseType: 'text' })
+      expect(llmsTxt).toContain('[Docs - /docs/faq](https://test.example.com/docs/faq.md)')
+    })
+
     it('serves prerendered Markdown with its correct content type', async () => {
       const [markdownResponse, htmlResponse] = await Promise.all([
         fetch(url('/about.md')),
@@ -240,11 +256,11 @@ describe('nuxt generate (static build)', async () => {
     })
 
     it('renders a sitemap route that fails only once', async () => {
-      // /docs/faq throws during render, so its .md fetch answers 500. ofetch
+      // This sitemap-only route throws during render, so its .md fetch answers 500. ofetch
       // retries a 500 once by default, which rendered every broken page a
       // second time for a result the indexer discards either way.
       const counts = JSON.parse(await readFile(resolve('../fixtures/basic/.data/render-counts.json'), 'utf-8'))
-      expect(counts['/docs/faq']).toBe(1)
+      expect(counts['/render-error/intentional']).toBe(1)
     })
   })
 
@@ -261,7 +277,13 @@ describe('nuxt generate (static build)', async () => {
       const llmsFullTxt = await $fetch('/llms-full.txt', { responseType: 'text' })
 
       // Error pages should not be in the full content
-      expect(llmsFullTxt).not.toContain('- **Source:** https://example.com/missing')
+      expect(llmsFullTxt).not.toContain('/missing')
+    })
+
+    it('returns the intentional fixture error', async () => {
+      const response = await fetch(url('/render-error/intentional'))
+      expect(response.status).toBe(500)
+      expect(await response.text()).toContain('Intentional fixture render failure')
     })
   })
 })
