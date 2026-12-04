@@ -1,11 +1,14 @@
 <script lang="ts" setup>
+import { computed } from 'vue'
+import { useRoute, useSeoMeta } from '#imports'
+
 const path = useRoute().path
 
 const mdPath = computed(() => {
   return `${path}.md`
 })
 
-useSeMeta({
+useSeoMeta({
   title: `Docs - ${path}`,
 })
 </script>
