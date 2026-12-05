@@ -2,7 +2,7 @@ import type { H3Event } from '#nuxtseo/h3'
 import type { LlmsTxtPage } from './llms-txt-files'
 import type { RuntimeI18nConfig } from './server/utils/i18n'
 import type { LlmsTxtConfig } from './types'
-import { decodePath } from 'ufo'
+import { decodePath, withoutBase } from 'ufo'
 import prerenderedMarkdownPaths from '#ai-ready-virtual/prerendered-markdown-paths.mjs'
 import { createError, getRequestHost, getRequestURL } from '#nuxtseo/h3'
 import { useRuntimeConfig } from '#nuxtseo/nitro'
@@ -37,6 +37,15 @@ export async function buildLlmsTxtFiles(event: H3Event): Promise<Record<string, 
   const baseURL = runtimeConfig.app.baseURL
   const resolveUrl = (path: string) => withSiteUrl(event, toDeployedRoute(path, baseURL), { withBase: true })
   const resolvePageUrl = (path: string) => resolveUrl(withSiteTrailingSlash(event, path))
+  const resolveSectionHref = (href: string) => {
+    if (typeof href !== 'string' || !URL.canParse(href))
+      return href
+    const url = new URL(href)
+    if (url.hostname !== 'localhost' && url.hostname !== '127.0.0.1' && url.hostname !== '[::1]')
+      return href
+    // Baked paths already include the app base. The resolver reapplies it.
+    return resolveUrl(`${withoutBase(url.pathname, baseURL)}${url.search}${url.hash}`)
+  }
   const canonicalSiteUrl = siteConfig.url
     ? resolveUrl('/')
     : undefined
@@ -59,9 +68,10 @@ export async function buildLlmsTxtFiles(event: H3Event): Promise<Record<string, 
 
   const sections = config.sections?.map(section => ({
     ...section,
-    links: section.links
-      ? [...section.links]
-      : undefined,
+    links: section.links?.map(link => ({
+      ...link,
+      href: resolveSectionHref(link.href),
+    })),
   })) ?? []
   const resources = sections.find(section => section.title === 'LLM Resources' && !section.sitemap)
   if (resources) {
