@@ -102,9 +102,9 @@ onlyBuiltDependencies:
   - vue-demi
 
 catalog:
-  '@harlan-zw/comark-content': ^0.2.2
+  '@harlan-zw/comark-content': ^0.2.3
   '@libsql/client': ^0.18.0
-  '@mdream/js': ^2.2.0
+  '@mdream/js': ^2.2.1
   '@types/better-sqlite3': ^9.6.0
   better-sqlite3: ^13.2.0
   bumpp: ^12.3.0
@@ -116,20 +116,20 @@ catalog:
   eslint-plugin-harlanzw: ^0.23.0
   execa: ^10.2.1
   h3: ^2.0.8
-  mdream: ^2.2.0
+  mdream: ^2.2.1
   nitro: 3.0.261103-rc
-  nitropack: ^2.13.6
+  nitropack: ^2.14.0
   nuxtseo-layer-devtools: ^6.0.2
-  nuxtseo-shared: ^6.0.5
+  nuxtseo-shared: ^6.0.6
   ohash: ^2.0.12
   pathe: ^2.0.3
   postgres: ^3.4.9
-  site-config-stack: ^5.0.4
-  sitemapd: ^0.2.3
-  tsdown: ^0.23.7
+  site-config-stack: ^5.1.1
+  sitemapd: ^0.2.4
+  tsdown: ^0.23.8
   ufo: ^1.6.4
-  vue: ^3.5.46
-  wrangler: ^4.163.0
+  vue: ^3.5.47
+  wrangler: ^4.171.0
   yaml: ^2.9.1
   zod: ^4.6.7
 
@@ -141,25 +141,25 @@ catalogs:
   dev-lint:
     '@antfu/eslint-config': ^10.0.0
     '@nuxtjs/eslint-config-typescript': ^12.1.0
-    eslint: ^10.15.0
+    eslint: ^10.16.0
   dev-test:
     '@nuxt/test-utils': ^4.4.0
     '@vitest/coverage-v8': ^5.1.2
     '@vue/test-utils': ^2.6.0
     happy-dom: ^21.0.4
-    playwright: ^1.65.1
-    playwright-core: ^1.65.1
+    playwright: ^1.65.2
+    playwright-core: ^1.65.2
     vitest: ^5.1.2
   nuxt:
     '@nuxt/content': ^3.17.0
-    '@nuxt/kit': ^4.6.4
+    '@nuxt/kit': ^4.7.1
     '@nuxt/module-builder': 2.0.0-alpha.1
-    '@nuxt/ui': ^4.12.2
-    '@nuxtjs/mcp-toolkit': ^0.24.3
+    '@nuxt/ui': ^4.13.1
+    '@nuxtjs/mcp-toolkit': ^0.24.5
     '@nuxtjs/robots': ^7.1.0
-    '@nuxtjs/sitemap': ^9.2.0
-    '@vueuse/nuxt': ^15.0.0
+    '@nuxtjs/sitemap': ^9.3.0
+    '@vueuse/nuxt': ^15.1.0
     nuxt: 4.6.4
-    nuxt-site-config: ^5.0.4
+    nuxt-site-config: ^5.1.1
   vue:
-    vue-router: ^5.5.1
+    vue-router: ^5.6.1
