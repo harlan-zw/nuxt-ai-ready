@@ -2,6 +2,7 @@ import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
   extends: ['../.pages-layer'],
+  robots: { robotsTxt: false },
   nitro: {
     preset: 'cloudflare-module',
     prerender: {
