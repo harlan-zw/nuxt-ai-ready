@@ -27,6 +27,12 @@ describe('toMarkdownPath', () => {
     expect(toMarkdownPath('/about/')).toBe('/about.md')
     expect(toMarkdownPath('/docs/getting-started/')).toBe('/docs/getting-started.md')
   })
+
+  it('keeps the query string', () => {
+    expect(toMarkdownPath('/search?q=x')).toBe('/search.md?q=x')
+    expect(toMarkdownPath('/search/?q=a%26b')).toBe('/search.md?q=a%26b')
+    expect(toMarkdownPath('/?q=x')).toBe('/index.md?q=x')
+  })
 })
 
 describe('isReservedPath', () => {
