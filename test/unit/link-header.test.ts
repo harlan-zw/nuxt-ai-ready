@@ -89,7 +89,8 @@ describe('buildLinkHeader', () => {
     expect(html).toContain('</ja/search?q=a%26b>; rel="alternate"; hreflang="ja-JP"')
 
     const markdown = buildLinkHeader('/search?q=a%26b', 'markdown', { ...baseConfig, i18n })
-    expect(markdown).toContain('</search?q=a%26b>; rel="canonical"')
+    expect(markdown).toContain('</search?q=a%26b>; rel="alternate"; type="text/html"')
+    expect(markdown).toContain('</search>; rel="canonical"')
     expect(markdown).toContain('</ja/search.md?q=a%26b>; rel="alternate"; hreflang="ja-JP"')
   })
 

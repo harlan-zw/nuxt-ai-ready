@@ -58,7 +58,9 @@ function buildBaseParts(
   else {
     const href = resolveHeaderUrl(path, resolveUrl)
     parts.push(`<${encodePathForHeader(href)}>; rel="alternate"; type="text/html"`)
-    parts.push(`<${encodePathForHeader(href)}>; rel="canonical"`)
+    // The canonical drops the query, so tracking parameters cannot split it.
+    const canonical = resolveHeaderUrl(parseURL(path).pathname, resolveUrl)
+    parts.push(`<${encodePathForHeader(canonical)}>; rel="canonical"`)
   }
 
   if (config.describedby !== false) {

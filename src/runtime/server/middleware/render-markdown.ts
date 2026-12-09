@@ -63,8 +63,8 @@ export async function renderMarkdown(event: H3Event, markdownPath: string) {
   await ensureSiteConfig(event)
   const ctx = buildNegotiationContext(event, markdownPath)
   const { path, requestPath, config, resolvePath, resolveUrl, routeContext } = ctx
-  // A query can select different content, so the rendered page keeps it.
-  const canonicalUrl = resolveUrl(requestPath)
+  // The canonical drops the query, so tracking parameters cannot split it.
+  const canonicalUrl = resolveUrl(path)
   // Source Markdown keeps its root-relative links. Read on its own, such a
   // link has no page URL to resolve against, so every one gets the origin.
   const finalizeMarkdown = (markdown: string) => {

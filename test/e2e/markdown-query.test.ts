@@ -23,7 +23,16 @@ describe('query-dependent Markdown', async () => {
     expect(response.status).toBe(200)
     const markdown = await response.text()
     expect(markdown).toContain(`Results for ${term}`)
-    expect(markdown).toContain(`canonical_url: "https://test.example.com/search?q=${term}"`)
+    expect(markdown).toContain('canonical_url: "https://test.example.com/search"')
+  })
+
+  it('keeps tracking parameters out of the canonical URL', async () => {
+    const response = await fetch('/search.md?utm_source=x')
+    expect(response.status).toBe(200)
+    expect(await response.text()).toContain('canonical_url: "https://test.example.com/search"\n')
+    const link = response.headers.get('link')
+    expect(link).toContain('<https://test.example.com/search>; rel="canonical"')
+    expect(link).toContain('<https://test.example.com/search?utm_source=x>; rel="alternate"; type="text/html"')
   })
 
   it('advertises the Markdown alternate with the query', async () => {
