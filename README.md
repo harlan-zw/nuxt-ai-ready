@@ -10,24 +10,25 @@
 
 ## Why Nuxt AI Ready?
 
-[ChatGPT](https://chatgpt.com) search interest doubled in the past year. Users now ask AI assistants questions your site could answer - but LLMs only cite sources they can parse.
+Users ask AI assistants questions your site could answer. LLMs only cite sources they can parse.
 
-Two standards are emerging: [llms.txt](https://llmstxt.org/) (4,400 searches/mo, +26,900% YoY) for AI-readable site summaries, and [MCP](https://modelcontextprotocol.io/) (22,200 searches/mo) for letting agents query your content directly.
+Two standards help: [llms.txt](https://llmstxt.org/) for AI-readable site summaries, and [MCP](https://modelcontextprotocol.io/) for letting agents query your content directly.
 
 Nuxt AI Ready implements both. It converts your pages to markdown, generates llms.txt at build time, and exposes an MCP server for AI agents to search your site.
 
 ## Features
 
 - 📄 **llms.txt Generation**: Auto-generate `llms.txt` and `llms-full.txt` with page metadata and full markdown content
-- 🚀 **On-Demand Markdown**: Any route available as `.md` (e.g., `/about` → `/about.md`), automatically served to AI crawlers
+- 🚀 **On-Demand Markdown**: Any route available as `.md` (e.g., `/about` → `/about.md`). Clients that send `Accept: text/markdown` get Markdown. AI bot detection is opt-in with `botNegotiation`
 - 📝 **[Nuxt Content](https://content.nuxt.com) Integration**: Routes backed by a page collection serve source markdown directly, skipping HTML→markdown conversion
 - 📡 **Content Signals**: Configure AI training/search/input permissions via [Nuxt Robots](https://nuxtseo.com/robots)
 - 🌐 **Sitemap Integration**: Index AI-allowed pages via [Nuxt Sitemap](https://nuxtseo.com/sitemap)
-- ⚡ **MCP Server**: List, search and read indexed pages through `@nuxtjs/mcp-toolkit`
+- ⚡ **[MCP Server](https://nuxtseo.com/ai-ready/guides/mcp)**: List, search and read indexed pages through `@nuxtjs/mcp-toolkit`, with a Server Card and AI Catalog for discovery
 - 🔎 **[API Catalog](https://nuxtseo.com/ai-ready/guides/api-catalog)**: Publish RFC 9727 API discovery metadata and advertise it through `Link` headers
+- 📜 **[AI Terms](https://nuxtseo.com/ai-ready/guides/ai-terms)**: Publish an opt-in AI usage policy at `/.well-known/ai-terms`
 - 🧠 **Agent Skills**: Publish verified local or external skills through the v0.2.0 discovery index
 - 🧩 **[WebMCP](https://nuxtseo.com/ai-ready/guides/webmcp)**: Give browser agents access to built-in site tools or your own tools with `useWebMcpTool()`
-- 🗄️ **Runtime Indexing**: Index pages on-demand without prerendering, with SQLite/D1/LibSQL support
+- 🗄️ **Runtime Indexing**: Index pages on-demand without prerendering, with [SQLite](https://sqlite.org), D1, LibSQL, Neon and Postgres support
 - 🌏 **[i18n Aware](https://nuxtseo.com/ai-ready/guides/i18n)**: Auto-detects [`@nuxtjs/i18n`](https://i18n.nuxtjs.org/) for hreflang `Link` headers, locale-tagged frontmatter, and an Available Languages section in `llms.txt`
 - 🧠 **[RAG Ready](https://nuxtseo.com/ai-ready/advanced/rag-example)**: Markdown output optimized for vectorizing and semantic search
 
