@@ -27,7 +27,26 @@ describe('content signal policy', () => {
       aiInput: true,
     })
 
-    expect(group?.contentUsage).toEqual(['train-ai=n'])
+    expect(group?.contentUsage).toEqual(['train-ai=n, search=y, ai-use=y'])
     expect(group?.contentSignal).toEqual(['ai-train=no, search=yes, ai-input=yes'])
+  })
+
+  // https://datatracker.ietf.org/doc/draft-ietf-aipref-vocab/08/ defines train-ai, ai-use and search.
+  it('maps every permission to its aipref vocabulary category', () => {
+    const group = robotsGroup({
+      aiTrain: true,
+      contentUsage: true,
+      search: false,
+      aiInput: false,
+    })
+
+    expect(group?.contentUsage).toEqual(['train-ai=y, search=n, ai-use=n'])
+  })
+
+  it('sends n for each permission left out of the object', () => {
+    const group = robotsGroup({ contentUsage: true })
+
+    expect(group?.contentUsage).toEqual(['train-ai=n, search=n, ai-use=n'])
+    expect(group?.contentSignal).toEqual(['ai-train=no, search=no, ai-input=no'])
   })
 })

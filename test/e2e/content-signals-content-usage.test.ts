@@ -14,7 +14,7 @@ describe('robots.txt content signals with Content-Usage', async () => {
   it('emits content-usage beside content-signal when opted in', async () => {
     const robotsTxt = await $fetch('/robots.txt')
 
-    expect(robotsTxt).toMatch(/^Content-Usage: train-ai=y$/m)
+    expect(robotsTxt).toMatch(/^Content-Usage: train-ai=y, search=y, ai-use=n$/m)
     expect(robotsTxt).toMatch(/^Content-Signal: ai-train=yes, search=yes, ai-input=no$/m)
     expect(robotsTxt.match(/^Content-Signal:/gm)).toHaveLength(1)
   })
