@@ -23,9 +23,9 @@
 
 If you use `contentSignal.contentUsage`, use `@nuxtjs/robots` 7.2.0 or later. Older versions report `ai-use` as invalid.
 The new `Content-Usage` format affects only sites that opt in to that line.
-Named robots groups that can crawl the site, such as `Googlebot`, now get `Content-Signal`.
-If no robots group sets its own `Content-Signal`, they get the default `search=yes, ai-input=yes` line.
-These groups get `Content-Usage` only when you set `contentSignal.contentUsage: true`.
+Named robots groups that can crawl the site, such as `Googlebot`, now get your `Content-Signal` line. A group that sets its own line keeps it.
+If `aiReady.contentSignal` is unset, they get the default `search=yes, ai-input=yes` line. The default applies only when no robots group sets its own `Content-Signal`.
+If you set `contentSignal.contentUsage: true`, they also get your `Content-Usage` line.
 
 ## v3.6.2
 
