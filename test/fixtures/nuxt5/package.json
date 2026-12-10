@@ -12,7 +12,7 @@
     "nuxt": "npm:nuxt-nightly@5.0.0-2612071955-6f7b136",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1",
-    "@nuxtjs/robots": "^7.1.0",
+    "@nuxtjs/robots": "^7.2.0",
     "@nuxtjs/sitemap": "^9.3.0",
     "nuxt-site-config": "^5.1.1",
     "nuxt-ai-ready": "link:../../.."

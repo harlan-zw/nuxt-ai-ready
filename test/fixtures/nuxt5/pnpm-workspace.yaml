@@ -8,7 +8,7 @@ minimumReleaseAgeExclude:
   - "nuxt-site-config@5.0.4"
   - "nuxt-site-config-kit@5.0.4"
   - "site-config-stack@5.0.4"
-  - "@nuxtjs/robots@7.1.0"
+  - "@nuxtjs/robots@7.2.0"
   - "@nuxtjs/sitemap@9.2.0"
   - nuxtseo-shared@6.0.4
   - nuxt-nightly
