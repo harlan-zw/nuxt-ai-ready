@@ -6,7 +6,7 @@ blockExoticSubdeps: false
 
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - '@nuxtjs/robots@7.1.0'
+  - '@nuxtjs/robots@7.2.0'
   - nuxtseo-layer-devtools
   - nuxtseo-shared
   - '@cloudflare/workerd-darwin-64@1.20261116.1'
@@ -147,7 +147,7 @@ catalogs:
     '@nuxt/module-builder': 2.0.0-alpha.2
     '@nuxt/ui': ^4.13.1
     '@nuxtjs/mcp-toolkit': ^0.24.5
-    '@nuxtjs/robots': ^7.1.0
+    '@nuxtjs/robots': ^7.2.0
     '@nuxtjs/sitemap': ^9.3.0
     '@vueuse/nuxt': ^15.1.0
     nuxt: 4.6.4
