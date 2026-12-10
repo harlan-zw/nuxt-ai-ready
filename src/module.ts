@@ -51,6 +51,7 @@ import {
 } from './utils/mcp-server-card.ts'
 import { hasConfiguredNuxtModule, resolveMcpToolkitState } from './utils/mcp.ts'
 import { opaqueJsonModule } from './utils/opaque-json-module.ts'
+import { resolveRemovedOptionsError } from './utils/removed-options.ts'
 import { CLOUDFLARE_STATIC_HEADER_RULE_LIMIT, dedupeStaticHeaders, enforceStaticHeaderBudget, ensureStaticHeader, mergeStaticDiscoveryHeaders, normalizeStaticContentSignalHeaders } from './utils/static-headers.ts'
 import { applyStaticMarkdownHeaderPlan, planStaticMarkdownHeaderRules, prerenderedMarkdownHeaderRules, staticDescribedbyEntry } from './utils/static-markdown-headers.ts'
 import { resolveSiteToolsConfig, resolveWebMcpConfig } from './utils/webmcp.ts'
@@ -188,6 +189,9 @@ export default defineNuxtModule<ModuleOptions>({
       logger.debug('Module is disabled, skipping setup.')
       return
     }
+    const removedOptionsError = resolveRemovedOptionsError(config)
+    if (removedOptionsError)
+      throw new Error(removedOptionsError)
     setupRuntimeAliases({
       namespace: '#ai-ready',
       app: resolve('./runtime/app'),
@@ -243,10 +247,6 @@ export default defineNuxtModule<ModuleOptions>({
 
     // --- v0 → v1 deprecation handling ---
     const rawConfig = (nuxt.options as any).aiReady || {}
-    if ('cacheMaxAgeSeconds' in rawConfig) {
-      logger.warn('`cacheMaxAgeSeconds` is deprecated, use `llmsTxtCacheSeconds` instead.')
-      config.llmsTxtCacheSeconds ??= rawConfig.cacheMaxAgeSeconds
-    }
     if (rawConfig.mdreamOptions?.preset) {
       logger.warn('`mdreamOptions.preset` is deprecated. Use `mdreamOptions: { minimal: true }` instead. See https://github.com/harlan-zw/nuxt-ai-ready/releases/tag/v1.0.0')
     }
