@@ -233,7 +233,7 @@ export interface ModuleOptions {
 
   /**
    * Advertise llms.txt as `rel="describedby"` from HTML and Markdown
-   * responses, as the llms.txt v2 spec requires. Emits an HTML `<link>` tag
+   * responses, as llms.txt v2.1 recommends. Emits an HTML `<link>` tag
    * and a Link header entry pointing at the llms.txt route.
    * @default true
    */
@@ -585,7 +585,7 @@ export interface LlmsTxtSection {
   description?: string | string[]
   /** The links of the section */
   links?: LlmsTxtLink[]
-  /** Mark links as optional per llms.txt spec. Links from all optional sections are flattened under `## Optional`. */
+  /** Group links under `## Optional`, a convention that llms.txt v2.1 does not define. Links from all optional sections are flattened into that one list. */
   optional?: boolean
 }
 

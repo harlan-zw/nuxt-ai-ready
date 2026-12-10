@@ -41,6 +41,15 @@ describe('resolveMarkdownRedirect', () => {
 
   it('follows a trailing-slash redirect instead of redirecting to itself', () => {
     expect(resolveMarkdownRedirect('/about/', page)).toEqual({ _tag: 'follow', path: '/about/' })
-    expect(resolveMarkdownRedirect('https://example.com/about/?ref=x', page)).toEqual({ _tag: 'follow', path: '/about/?ref=x' })
+    expect(resolveMarkdownRedirect('https://example.com/about/', page)).toEqual({ _tag: 'follow', path: '/about/' })
+  })
+
+  it('redirects when the target changes the query', () => {
+    expect(resolveMarkdownRedirect('/about/?ref=x', page)).toEqual({ _tag: 'redirect', location: '/about.md?ref=x' })
+    expect(resolveMarkdownRedirect('/about/?q=y', { pageUrl: 'https://example.com/about?q=x' })).toEqual({ _tag: 'redirect', location: '/about.md?q=y' })
+  })
+
+  it('follows a trailing-slash redirect that keeps the query', () => {
+    expect(resolveMarkdownRedirect('/about/?q=x', { pageUrl: 'https://example.com/about?q=x' })).toEqual({ _tag: 'follow', path: '/about/?q=x' })
   })
 })

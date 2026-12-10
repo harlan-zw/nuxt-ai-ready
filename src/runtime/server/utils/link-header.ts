@@ -1,7 +1,10 @@
 import type { RuntimeI18nConfig, RuntimeRouteContext } from './i18n'
+import { parseURL } from 'ufo'
 import { resolveLocaleAlternateUrl } from '../../i18n-url'
 import { toMarkdownPath } from '../../markdown-path'
 import { computeLocaleAlternates } from './i18n'
+
+const RE_ENCODED_ESCAPE = /%25(?=[\dA-F]{2})/gi
 
 /**
  * Encode a URL path for safe inclusion in an HTTP header value.
@@ -9,9 +12,10 @@ import { computeLocaleAlternates } from './i18n'
  * non-Latin characters (e.g. Chinese, Cyrillic) must be percent-encoded or
  * Cloudflare (and other RFC-compliant runtimes) will reject the header.
  * `encodeURI` preserves `/` separators and other reserved URL characters.
+ * Existing percent escapes, such as `%26` in a query value, stay as they are.
  */
 export function encodePathForHeader(path: string): string {
-  return encodeURI(path)
+  return encodeURI(path).replace(RE_ENCODED_ESCAPE, '%')
 }
 
 type LinkUrlResolver = (path: string) => string
@@ -54,7 +58,9 @@ function buildBaseParts(
   else {
     const href = resolveHeaderUrl(path, resolveUrl)
     parts.push(`<${encodePathForHeader(href)}>; rel="alternate"; type="text/html"`)
-    parts.push(`<${encodePathForHeader(href)}>; rel="canonical"`)
+    // The canonical drops the query, so tracking parameters cannot split it.
+    const canonical = resolveHeaderUrl(parseURL(path).pathname, resolveUrl)
+    parts.push(`<${encodePathForHeader(canonical)}>; rel="canonical"`)
   }
 
   if (config.describedby !== false) {
@@ -77,11 +83,12 @@ function appendLocaleParts(
   routeContext: RuntimeRouteContext,
 ) {
   if (config.i18n) {
-    const alternates = computeLocaleAlternates(path, config.i18n, routeContext)
+    const { pathname, search } = parseURL(path)
+    const alternates = computeLocaleAlternates(pathname, config.i18n, routeContext)
     for (const alt of alternates) {
       const alternatePath = variant === 'markdown'
-        ? toMarkdownPath(alt.path)
-        : alt.path
+        ? toMarkdownPath(`${alt.path}${search}`)
+        : `${alt.path}${search}`
       const href = resolveLocaleAlternateUrl(
         { ...alt, path: alternatePath },
         candidate => resolveHeaderUrl(candidate, resolveUrl),
