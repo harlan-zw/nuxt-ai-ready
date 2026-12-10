@@ -1,5 +1,6 @@
 export default defineNuxtConfig({
   extends: ['../.pages-layer'],
+  robots: { robotsTxt: false },
   app: { baseURL: '/registry/' },
   site: { url: 'https://test.example.com', name: 'Test Site' },
   aiReady: { llmsFullTxt: false },
