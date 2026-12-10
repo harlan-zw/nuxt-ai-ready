@@ -1,3 +1,30 @@
+## v3.7.0
+
+[Compare changes](https://github.com/harlan-zw/nuxt-ai-ready/compare/v3.6.2...v3.7.0)
+
+### 🚀 Enhancements
+
+- **Discovery:** When AI Ready serves the ARD catalog, each page links it with `<link rel="ard">`. The `Link` header also carries `rel="ard"`. [#291](https://github.com/harlan-zw/nuxt-ai-ready/pull/291)
+
+### 🩹 Fixes
+
+- **Robots:** With `contentSignal.contentUsage: true`, the `Content-Usage` line lists all three aipref categories, for example `train-ai=y, search=y, ai-use=n`. `aiInput` maps to `ai-use`. [#289](https://github.com/harlan-zw/nuxt-ai-ready/pull/289)
+- **Robots:** `Content-Signal` and `Content-Usage` go to every named robots group, not only `User-agent: *`. A group that sets its own line keeps it. [#288](https://github.com/harlan-zw/nuxt-ai-ready/pull/288)
+- **Robots:** Require `@nuxtjs/robots` 7.2.0 or newer, which accepts `ai-use`. [#295](https://github.com/harlan-zw/nuxt-ai-ready/pull/295)
+- **Markdown:** Negotiated Markdown keeps the query string. `GET /search?q=x` with `Accept: text/markdown` serves Markdown for that query. [#282](https://github.com/harlan-zw/nuxt-ai-ready/pull/282)
+- **llms.txt:** Links built with a loopback origin resolve at request time. [#271](https://github.com/harlan-zw/nuxt-ai-ready/pull/271)
+- **Types:** Export `AiReadyDatabaseEvent` from `#ai-ready/server`. [#290](https://github.com/harlan-zw/nuxt-ai-ready/pull/290)
+
+### 📖 Documentation
+
+- Document Comark Content as a content source, and make hook examples type check. [#294](https://github.com/harlan-zw/nuxt-ai-ready/pull/294), [#293](https://github.com/harlan-zw/nuxt-ai-ready/pull/293), [#287](https://github.com/harlan-zw/nuxt-ai-ready/pull/287), [#283](https://github.com/harlan-zw/nuxt-ai-ready/pull/283)
+
+### 📝 Migration
+
+If you use `contentSignal.contentUsage`, use `@nuxtjs/robots` 7.2.0 or later. Older versions report `ai-use` as invalid.
+The `Content-Usage` line is opt-in, so the default output does not change.
+Crawlers with their own robots group, such as Googlebot, now get your `Content-Signal` and `Content-Usage` policy.
+
 ## v3.6.2
 
 [Compare changes](https://github.com/harlan-zw/nuxt-ai-ready/compare/v3.6.1...v3.6.2)
