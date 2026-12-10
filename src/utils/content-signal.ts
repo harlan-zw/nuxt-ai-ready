@@ -34,6 +34,7 @@ export function resolveContentSignalPolicy(option: ModuleOptions['contentSignal'
 interface RobotsGroup {
   userAgent?: string | string[]
   disallow?: string | string[]
+  allow?: string | string[]
   contentSignal?: unknown
   contentUsage?: unknown
 }
@@ -65,11 +66,37 @@ function wildcardGroup(groups: RobotsGroup[]): RobotsGroup {
   return group
 }
 
+function asList(value?: string | string[]): string[] {
+  if (value === undefined)
+    return []
+  if (Array.isArray(value))
+    return value
+  return [value]
+}
+
+/** A crawler that matches `Disallow: /` with no `Allow` rule fetches nothing, so it needs no policy. */
+function blocksWholeSite(group: RobotsGroup): boolean {
+  return asList(group.disallow).includes('/') && !asList(group.allow).some(Boolean)
+}
+
 /**
- * Write the policy into the wildcard group of the resolved `@nuxtjs/robots`
- * config, which robots passes to its `robots:config` hook. Robots copies its
- * options when it installs, so a group written to `nuxt.options.robots` after
- * that never reaches robots.txt.
+ * Named groups that get the module's policy. RFC 9309 section 2.2.1 says a
+ * crawler with its own group ignores the `*` group, so a policy only in the
+ * `*` group never reaches it.
+ */
+function namedGroups(groups: RobotsGroup[]): RobotsGroup[] {
+  return groups.filter(group => !isWildcardGroup(group) && !blocksWholeSite(group))
+}
+
+/**
+ * Write the policy into the resolved `@nuxtjs/robots` config, which robots
+ * passes to its `robots:config` hook. Robots copies its options when it
+ * installs, so a group written to `nuxt.options.robots` after that never
+ * reaches robots.txt.
+ *
+ * The policy goes to the wildcard group and to every named group that can
+ * crawl the site. A named group keeps a Content-Signal or Content-Usage line
+ * that it already sets.
  *
  * The default yields to a Content-Signal that any group already sets, from
  * the robots config or a merged robots.txt file. A configured policy is the
@@ -83,6 +110,8 @@ export function applyContentSignalPolicy(groups: RobotsGroup[], policy: ContentS
       if (groups.some(group => hasContentSignal(group.contentSignal)))
         return
       wildcardGroup(groups).contentSignal = [DEFAULT_CONTENT_SIGNAL]
+      for (const named of namedGroups(groups))
+        named.contentSignal = [DEFAULT_CONTENT_SIGNAL]
       return
     }
     case 'Configured': {
@@ -90,6 +119,12 @@ export function applyContentSignalPolicy(groups: RobotsGroup[], policy: ContentS
       group.contentSignal = [policy.contentSignal]
       if (policy.contentUsage)
         group.contentUsage = [policy.contentUsage]
+      for (const named of namedGroups(groups)) {
+        if (!hasContentSignal(named.contentSignal))
+          named.contentSignal = [policy.contentSignal]
+        if (policy.contentUsage && !hasContentSignal(named.contentUsage))
+          named.contentUsage = [policy.contentUsage]
+      }
     }
   }
 }
