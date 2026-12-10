@@ -1,5 +1,6 @@
 import type { RuntimeI18nConfig, RuntimeRouteContext } from './i18n'
 import { parseURL } from 'ufo'
+import { ARD_PATH } from '../../ard'
 import { resolveLocaleAlternateUrl } from '../../i18n-url'
 import { toMarkdownPath } from '../../markdown-path'
 import { computeLocaleAlternates } from './i18n'
@@ -24,6 +25,8 @@ export const LLMS_TXT_PATH = '/llms.txt'
 
 interface LinkHeaderConfig {
   apiCatalog?: { href: string }
+  /** Set when the module serves the ARD catalog. */
+  aiCatalog?: unknown
   aiTerms?: { href: string }
   describedby?: boolean
   markdownAvailable?: false
@@ -98,12 +101,13 @@ function appendLocaleParts(
   }
 }
 
-function appendCatalogPart(parts: string[], config: LinkHeaderConfig) {
-  if (config.apiCatalog) {
-    const catalog = `<${encodePathForHeader(config.apiCatalog.href)}>; rel="api-catalog"`
-    parts.push(catalog)
-    return catalog
-  }
+function buildCatalogParts(config: LinkHeaderConfig, resolveUrl?: LinkUrlResolver): string[] {
+  const parts: string[] = []
+  if (config.apiCatalog)
+    parts.push(`<${encodePathForHeader(config.apiCatalog.href)}>; rel="api-catalog"`)
+  if (config.aiCatalog)
+    parts.push(`<${encodePathForHeader(resolveHeaderUrl(ARD_PATH, resolveUrl))}>; rel="ard"`)
+  return parts
 }
 
 export function buildLinkHeader(
@@ -115,7 +119,7 @@ export function buildLinkHeader(
 ): string {
   const parts = buildBaseParts(path, variant, config, resolveUrl)
   appendLocaleParts(parts, path, variant, config, resolveUrl, routeContext)
-  appendCatalogPart(parts, config)
+  parts.push(...buildCatalogParts(config, resolveUrl))
   return parts.join(', ')
 }
 
@@ -128,15 +132,16 @@ export function buildStatusAwareLinkHeaders(
   routeContext: RuntimeRouteContext = {},
 ): { error: string, success: string } {
   const parts = buildBaseParts(path, variant, config, resolveUrl)
-  const safeParts = parts.slice()
-  const catalog = appendCatalogPart(safeParts, config)
-  const error = safeParts.join(', ')
+  const catalog = buildCatalogParts(config, resolveUrl)
+  const error = [
+    ...parts,
+    ...catalog,
+  ].join(', ')
   if (!config.i18n)
     return { error, success: error }
 
   appendLocaleParts(parts, path, variant, config, resolveUrl, routeContext)
-  if (catalog)
-    parts.push(catalog)
+  parts.push(...catalog)
   return {
     error,
     success: parts.join(', '),

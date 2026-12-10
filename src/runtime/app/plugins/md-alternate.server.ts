@@ -1,5 +1,6 @@
 import { defineNuxtPlugin, useError, useHead, useRequestEvent, useRequestURL, useRuntimeConfig } from 'nuxt/app'
 import { joinURL } from 'ufo'
+import { ARD_PATH } from '../../ard'
 import { markdownAlternatePath } from '../../markdown-path'
 import { toDeployedRoute, toLogicalRoute } from '../../route-path'
 
@@ -20,7 +21,7 @@ export default defineNuxtPlugin({
       return
 
     const markdownPath = toDeployedRoute(markdownLogicalPath, baseURL)
-    const config = runtimeConfig['nuxt-ai-ready'] as { describedby?: boolean, zeroRuntimeMarkdown?: boolean } | undefined
+    const config = runtimeConfig['nuxt-ai-ready'] as { aiCatalog?: unknown, describedby?: boolean, zeroRuntimeMarkdown?: boolean } | undefined
     const describedby = config?.describedby !== false
     const markdownAvailable = useRequestEvent()?.context.aiReadyMarkdownAvailable !== false
     const markdownLink = {
@@ -38,6 +39,15 @@ export default defineNuxtPlugin({
             {
               rel: 'describedby',
               href: joinURL(baseURL, 'llms.txt'),
+            } as unknown as { rel: 'alternate', href: string },
+          ]
+        : []),
+      // ARD v0.91 section 5.1: publishers emit rel="ard" for the catalog.
+      ...(config?.aiCatalog
+        ? [
+            {
+              rel: 'ard',
+              href: joinURL(baseURL, ARD_PATH),
             } as unknown as { rel: 'alternate', href: string },
           ]
         : []),

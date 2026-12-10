@@ -128,4 +128,16 @@ describe('md-alternate.server plugin', () => {
       { rel: 'describedby', href: expectedDescribedBy },
     ])
   })
+
+  it('links the ARD catalog when the module serves it', () => {
+    state.baseURL = '/docs/'
+    state.pathname = '/docs/about'
+    state.config = {
+      aiCatalog: { cacheMaxAge: 900, document: {}, etag: '"etag"' },
+    }
+
+    plugin.setup()
+
+    expect(resolveLinks()).toContainEqual({ rel: 'ard', href: '/docs/.well-known/ard.json' })
+  })
 })
