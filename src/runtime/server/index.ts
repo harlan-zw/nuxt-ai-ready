@@ -16,6 +16,7 @@ export {
   useRawDb,
 } from '../index'
 export type {
+  AiReadyDatabaseEvent,
   CountPagesOptions,
   DatabaseDialect,
   DrizzleDatabase,
