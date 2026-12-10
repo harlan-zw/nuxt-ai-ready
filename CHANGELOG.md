@@ -9,7 +9,7 @@
 ### 🩹 Fixes
 
 - **Robots:** With `contentSignal.contentUsage: true`, the `Content-Usage` line lists all three aipref categories, for example `train-ai=y, search=y, ai-use=n`. `aiInput` maps to `ai-use`. [#289](https://github.com/harlan-zw/nuxt-ai-ready/pull/289)
-- **Robots:** `Content-Signal` and `Content-Usage` go to every named robots group, not only `User-agent: *`. A group that sets its own line keeps it. [#288](https://github.com/harlan-zw/nuxt-ai-ready/pull/288)
+- **Robots:** `Content-Signal` and `Content-Usage` go to every named robots group that can crawl the site, not only `User-agent: *`. A group that sets its own line keeps it. [#288](https://github.com/harlan-zw/nuxt-ai-ready/pull/288)
 - **Robots:** Require `@nuxtjs/robots` 7.2.0 or newer, which accepts `ai-use`. [#295](https://github.com/harlan-zw/nuxt-ai-ready/pull/295)
 - **Markdown:** Negotiated Markdown keeps the query string. `GET /search?q=x` with `Accept: text/markdown` serves Markdown for that query. [#282](https://github.com/harlan-zw/nuxt-ai-ready/pull/282)
 - **llms.txt:** Links built with a loopback origin resolve at request time. [#271](https://github.com/harlan-zw/nuxt-ai-ready/pull/271)
@@ -22,8 +22,9 @@
 ### 📝 Migration
 
 If you use `contentSignal.contentUsage`, use `@nuxtjs/robots` 7.2.0 or later. Older versions report `ai-use` as invalid.
-The `Content-Usage` line is opt-in, so the default output does not change.
-Crawlers with their own robots group, such as Googlebot, now get your `Content-Signal` and `Content-Usage` policy.
+The new `Content-Usage` format affects only sites that opt in to that line.
+Named robots groups that can crawl the site, such as `Googlebot`, now get `Content-Signal`. This includes the default `search=yes, ai-input=yes` line.
+These groups get `Content-Usage` only when you set `contentSignal.contentUsage: true`.
 
 ## v3.6.2
 
