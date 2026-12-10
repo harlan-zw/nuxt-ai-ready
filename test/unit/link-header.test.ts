@@ -14,6 +14,22 @@ function isAscii(s: string): boolean {
 }
 
 describe('buildLinkHeader', () => {
+  const aiCatalog = {
+    cacheMaxAge: 900,
+    document: { specVersion: '1.0', entries: [] },
+    etag: '"etag"',
+  } as unknown as ModulePublicRuntimeConfig['aiCatalog']
+
+  it('links the ARD catalog when the module serves it', () => {
+    const header = buildLinkHeader('/about', 'html', { ...baseConfig, aiCatalog }, path => new URL(path, 'https://example.com').href)
+
+    expect(header).toContain('<https://example.com/.well-known/ard.json>; rel="ard"')
+  })
+
+  it('omits the ARD link without a catalog', () => {
+    expect(buildLinkHeader('/about', 'html', baseConfig)).not.toContain('rel="ard"')
+  })
+
   it('preserves encoding in the AI Terms discovery URL', () => {
     const href = 'https://example.com/caf%C3%A9/.well-known/ai-terms'
     const header = buildLinkHeader('/about', 'markdown', {
@@ -246,6 +262,26 @@ describe('buildLinkHeader', () => {
 })
 
 describe('status-aware Link headers', () => {
+  it('keeps the ARD link on success and error responses', () => {
+    const aiCatalog = {
+      cacheMaxAge: 900,
+      document: { specVersion: '1.0', entries: [] },
+      etag: '"etag"',
+    } as unknown as ModulePublicRuntimeConfig['aiCatalog']
+    const i18n: RuntimeI18nConfig = {
+      defaultLocale: 'en',
+      strategy: 'prefix_except_default',
+      locales: [
+        { code: 'en', hreflang: 'en' },
+        { code: 'fr', hreflang: 'fr' },
+      ],
+    }
+    const headers = buildStatusAwareLinkHeaders('/about', 'html', { ...baseConfig, aiCatalog, i18n })
+
+    expect(headers.error).toContain('</.well-known/ard.json>; rel="ard"')
+    expect(headers.success).toContain('</.well-known/ard.json>; rel="ard"')
+  })
+
   const i18n: RuntimeI18nConfig = {
     defaultLocale: 'en',
     strategy: 'prefix_except_default',

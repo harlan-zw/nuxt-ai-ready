@@ -6,7 +6,7 @@ import {
 } from '../runtime/server/utils/discovery-response.ts'
 
 export const AI_CATALOG_PATH = '/.well-known/ai-catalog.json'
-export const ARD_PATH = '/.well-known/ard.json'
+export { ARD_PATH } from '../runtime/ard.ts'
 export { AI_CATALOG_MEDIA_TYPE } from '../runtime/server/utils/discovery-response.ts'
 export type { AiCatalog }
 
