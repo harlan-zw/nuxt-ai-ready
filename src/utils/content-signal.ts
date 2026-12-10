@@ -22,12 +22,17 @@ export function resolveContentSignalPolicy(option: ModuleOptions['contentSignal'
   if (option === undefined)
     return { _tag: 'Default' }
   const value = (allowed?: boolean) => allowed ? 'yes' : 'no'
+  const usage = (allowed?: boolean) => allowed ? 'y' : 'n'
   return {
     _tag: 'Configured',
     // One comma-separated line: validators reject one line per signal.
     contentSignal: `ai-train=${value(option.aiTrain)}, search=${value(option.search)}, ai-input=${value(option.aiInput)}`,
     // Opt-in: Lighthouse's robots-txt audit fails Content-Usage as an unknown directive.
-    ...(option.contentUsage === true && { contentUsage: `train-ai=${option.aiTrain ? 'y' : 'n'}` }),
+    // draft-ietf-aipref-vocab-08 defines train-ai, search and ai-use. `ai-use`
+    // covers content given to a generative AI model as input, as `ai-input` does.
+    ...(option.contentUsage === true && {
+      contentUsage: `train-ai=${usage(option.aiTrain)}, search=${usage(option.search)}, ai-use=${usage(option.aiInput)}`,
+    }),
   }
 }
 
