@@ -23,11 +23,19 @@ export function normalizePagePath(path: string): string {
   return path.replace(RE_TRAILING_SLASHES, '') || '/'
 }
 
+/** The `.md` twin of a page path. A query string carries over unchanged. */
 export function toMarkdownPath(path: string): string {
-  const normalizedPath = normalizePagePath(path)
-  if (normalizedPath === '/')
-    return '/index.md'
-  return `${normalizedPath}.md`
+  const queryIndex = path.indexOf('?')
+  const pathname = queryIndex === -1
+    ? path
+    : path.slice(0, queryIndex)
+  const search = queryIndex === -1
+    ? ''
+    : path.slice(queryIndex)
+  const normalizedPath = normalizePagePath(pathname)
+  return `${normalizedPath === '/'
+    ? '/index.md'
+    : `${normalizedPath}.md`}${search}`
 }
 
 /**

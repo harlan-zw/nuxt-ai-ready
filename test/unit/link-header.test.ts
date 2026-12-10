@@ -75,6 +75,25 @@ describe('buildLinkHeader', () => {
     expect(header).toContain('<https://example.com/fr/about>; rel="alternate"; hreflang="fr"')
   })
 
+  it('keeps the query and its escapes in every alternate', () => {
+    const i18n: RuntimeI18nConfig = {
+      defaultLocale: 'en',
+      strategy: 'prefix_except_default',
+      locales: [
+        { code: 'en', hreflang: 'en' },
+        { code: 'ja', hreflang: 'ja-JP' },
+      ],
+    }
+    const html = buildLinkHeader('/search?q=a%26b', 'html', { ...baseConfig, i18n })
+    expect(html).toContain('</search.md?q=a%26b>; rel="alternate"; type="text/markdown"')
+    expect(html).toContain('</ja/search?q=a%26b>; rel="alternate"; hreflang="ja-JP"')
+
+    const markdown = buildLinkHeader('/search?q=a%26b', 'markdown', { ...baseConfig, i18n })
+    expect(markdown).toContain('</search?q=a%26b>; rel="alternate"; type="text/html"')
+    expect(markdown).toContain('</search>; rel="canonical"')
+    expect(markdown).toContain('</ja/search.md?q=a%26b>; rel="alternate"; hreflang="ja-JP"')
+  })
+
   it('advertises sibling markdown for trailing-slash routes', () => {
     const header = buildLinkHeader('/about/', 'html', baseConfig)
 
