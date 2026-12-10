@@ -34,7 +34,7 @@ Nuxt AI Ready implements both. It converts your pages to markdown, generates llm
 
 ## Installation
 
-Install `nuxt-ai-ready` dependency to your project:
+Install the `nuxt-ai-ready` module in your project:
 
 ```bash
 npx nuxt module add nuxt-ai-ready
