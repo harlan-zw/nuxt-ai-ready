@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { htmlToMarkdown } from 'mdream'
 import ts from 'typescript'
-import { joinURL } from 'ufo'
+import { formatPageForLlmsFullTxt } from '../../src/runtime/server/utils/llms-full.ts'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
-const parent = '3a01b0fcac5944641cfd2a0ac3e5688d9d820078'
+// The main commit before the docs refresh (#122). Branch commits are not in a default clone.
+const parent = 'afb03e9d601d49e768c2b3b761395f42ec501d54^'
+// Release pages gain a new order prefix with each major, so match the v1 page by suffix.
+const v1Release = readdirSync(`${root}/docs/content/4.releases`).find(name => name.endsWith('.v1.md'))
 const files = [
   '2.guides/3.mcp.md',
   '2.guides/4.runtime-indexing.md',
@@ -19,7 +22,7 @@ const files = [
   '3.api/5.config.md',
   '3.nitro-api/1.composables.md',
   '3.nitro-api/2.nitro-hooks.md',
-  '4.releases/1.v1.md',
+  `4.releases/${v1Release}`,
 ]
 const read = path => readFileSync(`${root}/${path}`, 'utf8')
 function blocks(markdown) {
@@ -66,9 +69,7 @@ const rag = read('docs/content/3.advanced/0.rag-example.md')
 const parserSource = blocks(rag).find(([, , code]) => code.includes('export function parseLlmsFullTxt'))[2]
 const parserOnly = parserSource.slice(0, parserSource.indexOf('\nconst llmsFullUrl ='))
 const parse = runInNewContext(`${compile(parserOnly).runnable}; parseLlmsFullTxt`, { URL })
-const formatterSource = read('src/runtime/server/utils/llms-full.ts')
-const formatterOnly = formatterSource.slice(formatterSource.indexOf('const RE_FRONTMATTER'), formatterSource.indexOf('export interface SiteInfo'))
-const format = runInNewContext(`${compile(formatterOnly).runnable}; formatPageForLlmsFullTxt`, { joinURL })
+const format = formatPageForLlmsFullTxt
 const origin = 'https://example.com'
 const exportUrl = `${origin}/llms-full.txt`
 const fixture = `# Example\n\n${
