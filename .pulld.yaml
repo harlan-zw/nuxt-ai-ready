@@ -4,6 +4,22 @@
 version: 1
 preset: frugal
 prConformance: true
+classifierMode: observe
+
+systemProfile:
+  productType: library
+  description: Nuxt module (nuxt-ai-ready) making Nuxt sites discoverable to AI agents through llms.txt and llms-full.txt generation, on-demand markdown and Accept header negotiation, MCP and WebMCP servers, RFC 9727 API catalog and agent-skills discovery endpoints, multi-driver runtime indexing, and Nuxt DevTools UI.
+  highCostFailureModes:
+    - Weakening secret derivation or HMAC token verification on /__ai-ready/* control endpoints (poll, prune, reindex, restore, cron)
+    - Indexing authenticated or private pages instead of public content during runtime indexing or sitemap seeding
+    - Breaking markdown Accept header content negotiation so normal browser HTML requests receive markdown or stale cached responses
+    - Letting raw SQL (src/runtime/server/db/queries.ts) and Drizzle (src/runtime/server/db/drizzle/queries.ts) query layers drift across SQLite, D1, LibSQL, Neon, and Postgres
+    - Introducing unguarded Node-only imports in edge runtimes or breaking published exports (., ./mcp, ./webmcp)
+  invariants:
+    - Control endpoints under /__ai-ready/* enforce constant-time HMAC verification against derived runtime secrets and fail closed when unconfigured
+    - Runtime indexing fetches public pages without forwarding user auth cookies or private request credentials
+    - Raw SQL and Drizzle query layers stay synchronized across supported database providers with parameterized queries and valid FTS5 schema
+    - Content negotiation preserves normal HTML responses for standard browsers and keeps edge-compatible runtime code across Nuxt 4.6+ and Nuxt 5
 
 review:
   roles:
