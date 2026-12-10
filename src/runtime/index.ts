@@ -1,6 +1,7 @@
 // Database access - Drizzle
 export { closeDrizzle, useDrizzle, useRawDb } from './server/db'
 export type { DatabaseDialect, DrizzleDatabase, RawExecutor } from './server/db'
+export type { AiReadyDatabaseEvent } from './server/db/context'
 
 // Queries from the full queries module (uses raw SQL internally)
 export {
