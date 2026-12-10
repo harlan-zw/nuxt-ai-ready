@@ -7,19 +7,19 @@
     "test": "nuxt prepare && vue-tsc --noEmit -p .nuxt/tsconfig.app.json && vue-tsc --noEmit -p .nuxt/tsconfig.server.json && nuxt build && node test.mjs && nuxt generate --preset=cloudflare-pages-static && node generate.mjs"
   },
   "dependencies": {
-    "nuxtseo-shared": "^6.0.5",
+    "nuxtseo-shared": "^6.0.6",
     "nitro": "3.0.261103-rc",
     "nuxt": "npm:nuxt-nightly@5.0.0-2612071955-6f7b136",
-    "vue": "^3.5.46",
-    "vue-router": "^5.5.1",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1",
     "@nuxtjs/robots": "^7.1.0",
-    "@nuxtjs/sitemap": "^9.2.0",
-    "nuxt-site-config": "^5.0.4",
+    "@nuxtjs/sitemap": "^9.3.0",
+    "nuxt-site-config": "^5.1.1",
     "nuxt-ai-ready": "link:../../.."
   },
   "devDependencies": {
     "typescript": "6.0.3",
     "vue-tsc": "^3.3.14",
-    "@nuxt/kit": "^4.6.4"
+    "@nuxt/kit": "^4.7.1"
   }
 }
