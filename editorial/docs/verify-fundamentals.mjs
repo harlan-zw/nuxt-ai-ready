@@ -123,7 +123,8 @@ async function main() {
   mkdirSync(scratchParent, { recursive: true })
   const scratch = mkdtempSync(`${scratchParent}/fundamentals-example-`)
   try {
-    const skill = snippets('2.guides/11.agent-skills.md').find(s => s.label === 'public/skills/seo-audit/SKILL.md').code
+    // Older revisions label the example `skills/seo-audit/SKILL.md`.
+    const skill = snippets('2.guides/11.agent-skills.md').find(s => ['public/skills/seo-audit/SKILL.md', 'skills/seo-audit/SKILL.md'].includes(s.label)).code
     const skillPath = resolve(scratch, 'skills/seo-audit/SKILL.md')
     mkdirSync(dirname(skillPath), { recursive: true })
     writeFileSync(skillPath, skill)
