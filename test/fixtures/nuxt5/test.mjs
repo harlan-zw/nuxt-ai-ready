@@ -1,7 +1,25 @@
-import { spawn } from 'node:child_process'
+import assert from 'node:assert/strict'
+import { spawn, spawnSync } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
+import { fileURLToPath } from 'node:url'
+import { stripVTControlCharacters } from 'node:util'
 import { verifyCatalogDiscovery } from '../../helpers/catalog-discovery.ts'
 import { verifyNegotiationCache } from '../../helpers/negotiation-cache.ts'
+
+const nuxtCli = fileURLToPath(new URL('./bin/nuxt.mjs', import.meta.resolve('nuxt/package.json')))
+const build = spawnSync(process.execPath, [nuxtCli, 'build'], {
+  cwd: import.meta.dirname,
+  encoding: 'utf8',
+})
+if (build.error)
+  throw build.error
+process.stdout.write(build.stdout)
+process.stderr.write(build.stderr)
+assert.equal(build.status, 0, 'Nuxt build failed')
+const routeRuleWarnings = stripVTControlCharacters(`${build.stdout}\n${build.stderr}`)
+  .split('\n')
+  .filter(line => /NUXT_B4029|rules: (?:compiler: )?preMerge/.test(line))
+assert.deepEqual(routeRuleWarnings, [])
 
 const server = spawn(process.execPath, ['.output/server/index.mjs'], {
   cwd: import.meta.dirname,
@@ -33,6 +51,17 @@ try {
   const origin = await waitForServer()
   await verifyCatalogDiscovery(origin)
   await verifyNegotiationCache(origin)
+  const readDocument = async (name) => {
+    const response = await fetch(`${origin}/api/documents/${name}`)
+    assert.equal(response.status, 200)
+    return response.text()
+  }
+  assert.notEqual(await readDocument('live.md'), await readDocument('live.md'), 'A dynamic Markdown endpoint must skip inherited caching')
+  assert.notEqual(await readDocument('live.md/'), await readDocument('live.md/'), 'Markdown with a trailing slash must skip inherited caching')
+  assert.notEqual(await readDocument('live.MD'), await readDocument('live.MD'), 'A case-insensitive router must skip inherited Markdown caching')
+  assert.notEqual(await readDocument('live%2Emd'), await readDocument('live%2Emd'), 'A normalized Markdown extension must skip inherited caching')
+  assert.notEqual(await readDocument('rewritten.md'), await readDocument('rewritten.md'), 'Cache bypass must use the original request path')
+  assert.equal(await readDocument('cached.md'), await readDocument('cached.md'), 'An explicit Markdown cache rule must still apply')
   const protectedMarkdown = await fetch(`${origin}/cache/protected.md`)
   if (protectedMarkdown.status !== 403)
     throw new Error(`Markdown must preserve application access checks: ${protectedMarkdown.status}`)

@@ -34,9 +34,12 @@ export default defineNuxtConfig({
   runtimeConfig: {
     aiReadyCompatMarker: 'nuxt-5',
   },
+  router: { options: { sensitive: false } },
   routeRules: {
     '/': { headers: { 'CONTENT-SIGNAL': 'ai-train=no' } },
     '/cache/**': { cache: { maxAge: 3600, varies: ['accept'] } },
+    '/api/**': { cache: { maxAge: 3600, varies: ['accept'] } },
+    '/api/documents/cached.md': { cache: { maxAge: 3600 } },
   },
   nitro: {
     output: { dir: '.output', publicDir: '.output/public' },
