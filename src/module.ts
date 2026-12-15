@@ -1230,11 +1230,6 @@ export function trackDrizzleWork(event, work) { return work }
       middleware: true,
       handler: resolve('./runtime/server/middleware/markdown'),
     })
-    if (getNitroVersion(nuxt) === 3) {
-      // Nitro 3 response caches invoke the page handler without global middleware.
-      // Keep Markdown conversion behind application middleware, outside that cache.
-      extendRouteRules('/**.md', { cache: false })
-    }
     addNitroPlugin(resolve(getNitroVersion(nuxt) === 3
       ? './runtime/server/plugins/link-header-nitro3'
       : './runtime/server/plugins/link-header'))
