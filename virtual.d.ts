@@ -41,5 +41,6 @@ declare module '#ai-ready-virtual/render-markdown.mjs' {
 }
 
 declare module '#ai-ready-virtual/nitro-cache-rule.mjs' {
+  export { createRouteRulesMatcher } from 'h3/rules'
   export const cache: typeof import('h3/rules/cache').cache
 }

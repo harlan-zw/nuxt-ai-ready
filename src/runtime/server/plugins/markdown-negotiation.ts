@@ -97,7 +97,7 @@ export default defineNitroPlugin((nitro) => {
       if (RE_MARKDOWN_PATH.test(pathname)
         || (RE_MARKDOWN_PATH_CASE_INSENSITIVE.test(pathname)
           && !(useRuntimeConfig(event)['nuxt-ai-ready'] as { caseSensitiveRouteRules?: boolean }).caseSensitiveRouteRules)) {
-        markdownRequests.add(event)
+        markdownRequests.set(event, pathname)
       }
       return negotiationHandler(event)
     }))
