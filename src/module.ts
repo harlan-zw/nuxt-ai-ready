@@ -10,7 +10,7 @@ import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve as resolvePath } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { addImports, addNitroPlugin, addPlugin, addServerHandler, addServerImports, createResolver, defineNuxtModule, directoryToURL, extendRouteRules, getLayerDirectories, getNitroVersion, hasNuxtModule, tryResolveModule } from '@nuxt/kit'
+import { addImports, addNitroPlugin, addPlugin, addServerHandler, addServerImports, createResolver, defineNuxtModule, directoryToURL, extendRouteRules, getLayerDirectories, getNitroVersion, getNuxtVersion, hasNuxtModule, tryResolveModule } from '@nuxt/kit'
 import defu from 'defu'
 import { useSiteConfig, withSiteUrl } from 'nuxt-site-config/kit'
 import { isAgent, isCI, setupNitroRuntimeCompatibility, setupRuntimeAliases } from 'nuxtseo-shared/kit'
@@ -1027,7 +1027,24 @@ export default defineNuxtModule<ModuleOptions>({
       nitroConfig.virtual = nitroConfig.virtual || {}
       if (nitroCompatibility._tag === 'nitro-v3') {
         const cacheRule = '#nitro/runtime/route-rule-handlers'
-        const nitroPackage = await tryResolveModule('nitro/package.json', directoryToURL(nuxt.options.rootDir))
+        const projectUrl = directoryToURL(nuxt.options.rootDir)
+        const nuxtEntry = await tryResolveModule('nuxt', projectUrl)
+        const configuredBuilder = nuxt.options.server.builder
+        const defaultBuilder = getNuxtVersion(nuxt).startsWith('4.')
+          ? '@nuxt/nitro-v3-server'
+          : '@nuxt/nitro-server'
+        const builder = typeof configuredBuilder === 'string' && configuredBuilder !== '@nuxt/nitro-server'
+          ? configuredBuilder
+          : defaultBuilder
+        const builderEntry = await tryResolveModule(builder, nuxtEntry
+          ? [
+              pathToFileURL(nuxtEntry),
+              projectUrl,
+            ]
+          : projectUrl)
+        const nitroPackage = await tryResolveModule('nitro/package.json', builderEntry
+          ? pathToFileURL(builderEntry)
+          : projectUrl)
         const cacheModule = nitroPackage && await tryResolveModule(cacheRule, pathToFileURL(nitroPackage))
         const rulesModule = nitroPackage && await tryResolveModule('h3/rules', pathToFileURL(nitroPackage))
         if (cacheModule && rulesModule && !nitroConfig.alias?.[cacheRule]) {
@@ -1038,6 +1055,10 @@ export default defineNuxtModule<ModuleOptions>({
           ].join('\n')
           nitroConfig.alias ||= {}
           nitroConfig.alias[cacheRule] = resolve('./runtime/server/utils/nitro3-cache-rule')
+        }
+        else {
+          const routeRules = nitroConfig.routeRules ||= {}
+          routeRules['/**.md'] = defu(routeRules['/**.md'], { cache: false as const })
         }
       }
       nitroConfig.virtual['#ai-ready-virtual/i18n-runtime.mjs'] = () => {
