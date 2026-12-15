@@ -9,7 +9,7 @@ import type { ResolvedWebMcpConfig } from './utils/webmcp'
 import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve as resolvePath } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { addImports, addNitroPlugin, addPlugin, addServerHandler, addServerImports, createResolver, defineNuxtModule, directoryToURL, extendRouteRules, getLayerDirectories, getNitroVersion, hasNuxtModule, tryResolveModule } from '@nuxt/kit'
 import defu from 'defu'
 import { useSiteConfig, withSiteUrl } from 'nuxt-site-config/kit'
@@ -897,7 +897,7 @@ export default defineNuxtModule<ModuleOptions>({
     let prerenderedMarkdownPaths: string[] = []
 
     // Virtual modules for page data
-    nuxt.hooks.hook('nitro:config', (nitroConfig) => {
+    nuxt.hooks.hook('nitro:config', async (nitroConfig) => {
       if (getNitroVersion(nuxt) === 3) {
         // Nitro 3 matches a string entry anywhere in a module path. Nuxt adds
         // the bare name of a module installed by name, which also matched
@@ -1025,6 +1025,17 @@ export default defineNuxtModule<ModuleOptions>({
       }
 
       nitroConfig.virtual = nitroConfig.virtual || {}
+      if (nitroCompatibility._tag === 'nitro-v3') {
+        const cacheRule = '#nitro/runtime/route-rule-handlers'
+        const nitroPackage = await tryResolveModule('nitro/package.json', directoryToURL(nuxt.options.rootDir))
+        const cacheModule = nitroPackage && await tryResolveModule(cacheRule, pathToFileURL(nitroPackage))
+        if (cacheModule && !nitroConfig.alias?.[cacheRule]) {
+          // Nitro's route compiler treats a global Markdown cache rule as an ambiguous overlap.
+          nitroConfig.virtual['#ai-ready-virtual/nitro-cache-rule.mjs'] = `export { cache } from ${JSON.stringify(cacheModule)}`
+          nitroConfig.alias ||= {}
+          nitroConfig.alias[cacheRule] = resolve('./runtime/server/utils/nitro3-cache-rule')
+        }
+      }
       nitroConfig.virtual['#ai-ready-virtual/i18n-runtime.mjs'] = () => {
         const runtimeConfig = nitroConfig.runtimeConfig?.['nuxt-ai-ready'] as ModulePublicRuntimeConfig | undefined
         return runtimeConfig?.i18n
@@ -1169,6 +1180,7 @@ export function trackDrizzleWork(event, work) { return work }
           ? 'enabled'
           : 'disabled',
       botNegotiation: config.botNegotiation === true,
+      caseSensitiveRouteRules: nuxt.options.router.options.sensitive === true,
       zeroRuntimeMarkdown,
       mdreamOptions: config.mdreamOptions || {},
       sitemapMd: config.sitemapMd !== false,

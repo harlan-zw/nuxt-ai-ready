@@ -7,6 +7,7 @@ import { logger } from '../logger'
 import { serveCloudflarePrerenderedPage } from '../utils/cloudflare-prerendered'
 import { withoutQuery } from '../utils/negotiation-decision'
 import { applyNegotiation, decideNegotiation } from '../utils/negotiation-response'
+import { markdownRequests, RE_MARKDOWN_PATH, RE_MARKDOWN_PATH_CASE_INSENSITIVE } from '../utils/nitro3-markdown-requests'
 
 interface H3Layer {
   route: string
@@ -90,9 +91,16 @@ export default defineNitroPlugin((nitro) => {
   }
 
   if (runtime._tag === 'h3-v2') {
-    // Nitro 3 exposes H3 2's global middleware list after static assets are
-    // registered. Route-rule middleware stays ahead through ~getMiddleware.
-    runtime.app['~middleware'].unshift(negotiationHandler)
+    // Capture the request before application middleware can rewrite the URL.
+    runtime.app['~middleware'].unshift(defineEventHandler((event) => {
+      const pathname = withoutQuery(event.path)
+      if (RE_MARKDOWN_PATH.test(pathname)
+        || (RE_MARKDOWN_PATH_CASE_INSENSITIVE.test(pathname)
+          && !(useRuntimeConfig(event)['nuxt-ai-ready'] as { caseSensitiveRouteRules?: boolean }).caseSensitiveRouteRules)) {
+        markdownRequests.add(event)
+      }
+      return negotiationHandler(event)
+    }))
     return
   }
 

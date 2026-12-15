@@ -39,3 +39,7 @@ declare module '#ai-ready-virtual/render-markdown.mjs' {
   const renderMarkdown: typeof import('./src/runtime/server/middleware/render-markdown').renderMarkdown | undefined
   export { renderMarkdown }
 }
+
+declare module '#ai-ready-virtual/nitro-cache-rule.mjs' {
+  export const cache: typeof import('h3/rules/cache').cache
+}

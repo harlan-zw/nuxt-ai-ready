@@ -51,6 +51,17 @@ try {
   const origin = await waitForServer()
   await verifyCatalogDiscovery(origin)
   await verifyNegotiationCache(origin)
+  const readDocument = async (name) => {
+    const response = await fetch(`${origin}/api/documents/${name}`)
+    assert.equal(response.status, 200)
+    return response.text()
+  }
+  assert.notEqual(await readDocument('live.md'), await readDocument('live.md'), 'A dynamic Markdown endpoint must skip inherited caching')
+  assert.notEqual(await readDocument('live.md/'), await readDocument('live.md/'), 'Markdown with a trailing slash must skip inherited caching')
+  assert.notEqual(await readDocument('live.MD'), await readDocument('live.MD'), 'A case-insensitive router must skip inherited Markdown caching')
+  assert.notEqual(await readDocument('live%2Emd'), await readDocument('live%2Emd'), 'A normalized Markdown extension must skip inherited caching')
+  assert.notEqual(await readDocument('rewritten.md'), await readDocument('rewritten.md'), 'Cache bypass must use the original request path')
+  assert.equal(await readDocument('cached.md'), await readDocument('cached.md'), 'An explicit Markdown cache rule must still apply')
   const protectedMarkdown = await fetch(`${origin}/cache/protected.md`)
   if (protectedMarkdown.status !== 403)
     throw new Error(`Markdown must preserve application access checks: ${protectedMarkdown.status}`)
