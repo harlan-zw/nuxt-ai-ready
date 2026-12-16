@@ -192,6 +192,8 @@ async function initCrawler(state: CrawlerState): Promise<void> {
  * keep the default journal mode.
  */
 const PRERENDER_PRAGMAS = [
+  // Another SQLite connection can briefly hold the build index during prerender.
+  'PRAGMA busy_timeout = 5000',
   'PRAGMA synchronous = OFF',
   'PRAGMA temp_store = MEMORY',
 ]

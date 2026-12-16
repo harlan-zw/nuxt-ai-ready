@@ -1,6 +1,8 @@
-import { mkdtemp } from 'node:fs/promises'
+import { once } from 'node:events'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Worker } from 'node:worker_threads'
 import { describe, expect, it, vi } from 'vitest'
 import { createPrerenderDatabase } from '../../src/prerender'
 
@@ -9,6 +11,35 @@ vi.mock('nuxtseo-shared/prerender', () => ({
 }))
 
 describe('prerender database', () => {
+  it('indexes a page when another connection briefly holds the write lock', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'nuxt-ai-ready-'))
+    const path = join(directory, 'index.sqlite')
+    const db = await createPrerenderDatabase(path)
+    const writer = new Worker(`
+      const { parentPort, workerData } = require('node:worker_threads')
+      const { DatabaseSync } = require('node:sqlite')
+      const db = new DatabaseSync(workerData)
+      db.exec('CREATE TABLE pages (route TEXT); BEGIN IMMEDIATE')
+      parentPort.postMessage('locked')
+      parentPort.once('message', () => setTimeout(() => {
+        db.exec('COMMIT')
+        db.close()
+      }, 100))
+    `, { eval: true, workerData: path })
+
+    try {
+      await once(writer, 'message')
+      writer.postMessage('release')
+      await db.exec('INSERT INTO pages VALUES (?)', ['/export'])
+      expect(await db.first('SELECT route FROM pages')).toEqual({ route: '/export' })
+    }
+    finally {
+      await writer.terminate()
+      await db.close?.()
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('uses native node:sqlite when Node supports it', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'nuxt-ai-ready-'))
     const db = await createPrerenderDatabase(join(directory, 'index.sqlite'))
