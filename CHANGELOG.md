@@ -1,3 +1,12 @@
+## v3.7.1
+
+[Compare changes](https://github.com/harlan-zw/nuxt-ai-ready/compare/v3.7.0...v3.7.1)
+
+### 🩹 Fixes
+
+- On Nitro 3, Markdown URLs skip inherited response caching without the invalid `/**.md` rule. Explicit cache rules for individual Markdown endpoints still apply. [#299](https://github.com/harlan-zw/nuxt-ai-ready/pull/299)
+- During prerendering, the build index waits up to five seconds for a SQLite write lock. [#300](https://github.com/harlan-zw/nuxt-ai-ready/pull/300)
+
 ## v3.7.0
 
 [Compare changes](https://github.com/harlan-zw/nuxt-ai-ready/compare/v3.6.2...v3.7.0)
