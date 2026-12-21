@@ -20,5 +20,5 @@ New naming decisions remain open for a later glossary task. Ordinary prose simpl
 
 ## Historical page
 
-Treat `4.releases/1.v1.md` as a historical release record, not current configuration instructions.
+Treat `4.releases/3.v1.md` as a historical release record, not current configuration instructions.
 Preserve release dates, links, and period-specific behavior. Add concise historical scope when needed.

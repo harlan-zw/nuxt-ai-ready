@@ -138,7 +138,7 @@ Observed means implementation inspection, not a live service result. Paths are r
 
 ### v1 release
 
-- File: `docs/content/4.releases/1.v1.md`; route: `/docs/ai-ready/releases/v1`; group: Releases.
+- File: `docs/content/4.releases/3.v1.md`; route: `/docs/ai-ready/releases/v1`; group: Releases.
 - Reader: historical upgrader. Question: What changed when upgrading to v1?
 - Outcome: retain period-specific migration details and identify historical scope.
 - Claims: RR-15, RR-16. Sources: v1.0.0 tag, 854551f and 931e6ef commits, historical auth/types.
