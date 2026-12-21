@@ -218,6 +218,9 @@ catalogs:
     nuxtseo-layer-devtools:
       specifier: ^6.0.2
       version: 6.0.2
+    ofetch:
+      specifier: ^1.5.1
+      version: 1.5.1
     ohash:
       specifier: ^2.0.12
       version: 2.0.12
@@ -370,6 +373,9 @@ importers:
       nuxtseo-shared:
         specifier: ^6.0.4
         version: 6.0.6(@nuxt/schema@4.6.4)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(nuxt-site-config@5.1.1(@nuxt/schema@4.6.4)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.0)(jiti@2.7.0)(magic-string@1.4.3)(mlly@1.8.2)(nuxt@4.6.4(42a8e64d8951af6f95d443bbc60c12ba))(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.64.10)(vite@8.3.8(@types/node@26.6.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vue@3.5.47(typescript@6.0.3))(zod@4.6.7))(nuxt@4.6.4(42a8e64d8951af6f95d443bbc60c12ba))(oxc-parser@0.157.0)(rolldown@1.2.19)(unplugin@3.4.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.64.10)(vite@8.3.8(@types/node@26.6.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)))(vue@3.5.47(typescript@6.0.3))(zod@4.6.7)
+      ofetch:
+        specifier: 'catalog:'
+        version: 1.5.1
       ohash:
         specifier: 'catalog:'
         version: 2.0.12

@@ -171,6 +171,29 @@ describe('site tools', () => {
       .toEqual(['search_pages', 'get_page_markdown'])
   })
 
+  it('lists pages and reads Markdown without a global Nuxt fetch client', async () => {
+    vi.stubGlobal('$fetch', undefined)
+    const page = { route: '/about', title: 'About' }
+    vi.stubGlobal('fetch', async (request: string) => {
+      const url = new URL(request, 'https://example.com')
+      if (url.pathname === '/about.md')
+        return new Response('# About')
+      if (url.pathname !== '/__ai-ready/pages')
+        return new Response(null, { status: 404 })
+      return Response.json(url.searchParams.get('route') === page.route
+        ? { page }
+        : {
+            pages: [page],
+            total: 1,
+          })
+    })
+
+    const list = await run(toolByName('list_pages'), {})
+    expect(list.content[0]!.text).toContain('/about | About')
+    const markdown = await run(toolByName('get_page_markdown'), { route: '/about' })
+    expect(markdown.content[0]!.text).toBe('# About')
+  })
+
   it('clamps list_pages paging to the endpoint limits', async () => {
     const fetch = mockFetch(() => ({ pages: [], total: 0 }))
     await run(toolByName('list_pages'), { limit: 500, offset: -5 })
