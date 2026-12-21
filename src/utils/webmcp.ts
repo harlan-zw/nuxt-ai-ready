@@ -145,6 +145,16 @@ export function resolveSiteToolsConfig(
   }
 }
 
+// Nitro turns undefined runtime config values into empty strings. Omit absent
+// origins so tools inherit the default. An explicit [] keeps a tool same-origin.
+function originOptions(exposedTo?: string[]) {
+  if (exposedTo === undefined)
+    return {}
+  return {
+    exposedTo: [...exposedTo],
+  }
+}
+
 export function resolveWebMcpConfig(
   input: ModuleOptions['webmcp'],
   toolsConfig: ResolvedSiteToolsConfig,
@@ -161,20 +171,20 @@ export function resolveWebMcpConfig(
       tools.listPages = {
         defaultLimit: toolsConfig.listPages.defaultLimit,
         maxOutputChars: toolsConfig.listPages.webmcp.maxOutputChars,
-        exposedTo: toolsConfig.listPages.webmcp.exposedTo,
+        ...originOptions(toolsConfig.listPages.webmcp.exposedTo),
       }
     }
     if (toolsConfig.searchPages.webmcp.enabled) {
       tools.searchPages = {
         defaultLimit: toolsConfig.searchPages.defaultLimit,
         maxOutputChars: toolsConfig.searchPages.webmcp.maxOutputChars,
-        exposedTo: toolsConfig.searchPages.webmcp.exposedTo,
+        ...originOptions(toolsConfig.searchPages.webmcp.exposedTo),
       }
     }
     if (toolsConfig.getPageMarkdown.webmcp.enabled) {
       tools.getPageMarkdown = {
         maxOutputChars: toolsConfig.getPageMarkdown.webmcp.maxOutputChars,
-        exposedTo: toolsConfig.getPageMarkdown.webmcp.exposedTo,
+        ...originOptions(toolsConfig.getPageMarkdown.webmcp.exposedTo),
       }
     }
   }
@@ -182,9 +192,7 @@ export function resolveWebMcpConfig(
     _tag: 'Enabled',
     config: {
       tools,
-      exposedTo: options.exposedTo?.length
-        ? [...options.exposedTo]
-        : undefined,
+      ...originOptions(options.exposedTo),
     },
   }
 }
