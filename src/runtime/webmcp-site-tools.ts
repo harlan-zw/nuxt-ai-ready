@@ -1,4 +1,5 @@
 import type { WebMcpTool, WebMcpToolResult } from './webmcp'
+import { ofetch } from 'ofetch'
 import { toMarkdownPath } from './markdown-path'
 import { toDeployedRoute } from './route-path'
 import { normalizeSiteRoute, SITE_TOOL_CATALOG } from './site-tool-catalog'
@@ -130,10 +131,12 @@ function getErrorStatus(error: unknown): number | undefined {
 }
 
 function fetchResource(path: string, options?: FetchOptions): Promise<FetchResult<unknown>> {
+  // Nuxt 5 can provide $fetch through imports without installing it globally.
+  const request = globalThis.$fetch ?? ofetch
   return Promise.resolve()
     .then(() => options
-      ? globalThis.$fetch<unknown, string>(path, options)
-      : globalThis.$fetch<unknown, string>(path))
+      ? request(path, options)
+      : request(path))
     .then(
       value => ({ _tag: 'Ok', value }) as const,
       error => getErrorStatus(error) === 404
