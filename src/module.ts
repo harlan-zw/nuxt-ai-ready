@@ -35,7 +35,7 @@ import { API_CATALOG_PATH, formatApiCatalogConfigError, resolveApiCatalogConfig 
 import { readCloudflareAssetRouting } from './utils/cloudflare-config.ts'
 import { cloudflarePrerenderedPages, cloudflareStaticFallbackPaths, cloudflareWorkerFirstAdditions } from './utils/cloudflare-negotiation.ts'
 import { resolveConfigurationWarnings } from './utils/config-warnings.ts'
-import { applyContentSignalPolicy, resolveContentSignalPolicy } from './utils/content-signal.ts'
+import { applyContentSignalPolicy, findBlockedAiCrawlers, formatBlockedAiCrawlersWarning, resolveContentSignalPolicy } from './utils/content-signal.ts'
 import { AI_READY_CRON_SCHEDULE } from './utils/cron.ts'
 import { checkDrizzleInstall, formatDrizzleMessage, resolveDatabaseConfig } from './utils/database.ts'
 import { detectI18n, hasCjkLocale, materializeI18nPages } from './utils/i18n.ts'
@@ -439,14 +439,40 @@ export default defineNuxtModule<ModuleOptions>({
     // and the SSR render each conversion needs.
     const contentSource = await resolveContentSource(config.contentSource !== false)
 
+    const preparing = (nuxt.options as typeof nuxt.options & { _prepare?: boolean })._prepare === true
+
     // Robots copies its options when it installs, and `@nuxtjs/seo` installs
     // it before this module, so writing `nuxt.options.robots` here is lost.
     // Its `robots:config` hook passes the resolved groups, including any
     // merged robots.txt file, whatever the install order.
     const contentSignalPolicy = resolveContentSignalPolicy(config.contentSignal)
     if (contentSignalPolicy._tag !== 'Disabled') {
-      nuxt.hook('robots:config' as any, (robotsConfig: { groups: Parameters<typeof applyContentSignalPolicy>[0] }) => {
+      const emittedRobotsWarnings = new Set<string>()
+      nuxt.hook('robots:config' as any, (robotsConfig: {
+        groups: Parameters<typeof applyContentSignalPolicy>[0]
+        blockAiBots?: boolean | 'training'
+        robotsTxt?: boolean
+      }) => {
         applyContentSignalPolicy(robotsConfig.groups, contentSignalPolicy)
+        if (preparing || robotsConfig.robotsTxt === false)
+          return
+        const resolvedSiteConfig = useSiteConfig()
+        const siteIndexable = resolvedSiteConfig.indexable !== undefined
+          ? String(resolvedSiteConfig.indexable) === 'true'
+          : nuxt.options.dev || resolvedSiteConfig.env === 'production'
+        if (!siteIndexable)
+          return
+        const blocked = findBlockedAiCrawlers(robotsConfig.groups, contentSignalPolicy)
+        if (!blocked.length)
+          return
+        const warning = formatBlockedAiCrawlersWarning(blocked, contentSignalPolicy, {
+          blockAiBots: robotsConfig.blockAiBots,
+          groups: robotsConfig.groups,
+        })
+        if (!emittedRobotsWarnings.has(warning)) {
+          emittedRobotsWarnings.add(warning)
+          logger.warn(warning)
+        }
       })
     }
 
@@ -555,7 +581,6 @@ export default defineNuxtModule<ModuleOptions>({
     const isStatic = nuxt.options.nitro.static || nuxt.options._generate || false
     const zeroRuntimeMarkdown = config.zeroRuntimeMarkdown === true && !nuxt.options.dev
     const hasPrerenderedRoutes = !!(nuxt.options.nitro.prerender?.routes?.length || nuxt.options.nitro.prerender?.crawlLinks)
-    const preparing = (nuxt.options as typeof nuxt.options & { _prepare?: boolean })._prepare === true
     const prerenderEnabled = !preparing && !!(isStatic || hasPrerenderedRoutes)
     // Inline route rules and other modules can add prerender routes after setup.
     const prerenderMarkdown = prerenderEnabled || (zeroRuntimeMarkdown && !preparing)
