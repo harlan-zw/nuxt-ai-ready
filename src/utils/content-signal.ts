@@ -280,6 +280,10 @@ function parseSignalEntries(value: unknown): Partial<SignalPermissions> {
   return result
 }
 
+function hasDefaultYieldSignal(groups: ReadonlyArray<RobotsGroup>): boolean {
+  return groups.some(group => (isWildcardGroup(group) || !blocksWholeSite(group)) && hasContentSignal(group.contentSignal))
+}
+
 function resolveSitePermissions(groups: ReadonlyArray<RobotsGroup>, policy: ContentSignalPolicy): SignalPermissions {
   switch (policy._tag) {
     case 'Disabled':
@@ -293,7 +297,7 @@ function resolveSitePermissions(groups: ReadonlyArray<RobotsGroup>, policy: Cont
       }
     }
     case 'Default': {
-      if (!groups.some(group => !blocksWholeSite(group) && hasContentSignal(group.contentSignal)))
+      if (!hasDefaultYieldSignal(groups))
         return { search: true, aiInput: true, aiTrain: false }
       const merged: Partial<SignalPermissions> = {}
       for (const group of groups) {
@@ -430,7 +434,7 @@ export function applyContentSignalPolicy(groups: RobotsGroup[], policy: ContentS
     case 'Disabled':
       return
     case 'Default': {
-      if (groups.some(group => !blocksWholeSite(group) && hasContentSignal(group.contentSignal)))
+      if (hasDefaultYieldSignal(groups))
         return
       wildcardGroup(groups).contentSignal = [DEFAULT_CONTENT_SIGNAL]
       for (const named of namedGroups(groups))

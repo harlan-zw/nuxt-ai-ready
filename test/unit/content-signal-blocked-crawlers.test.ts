@@ -291,6 +291,26 @@ describe('findBlockedAiCrawlers', () => {
     expect(findBlockedAiCrawlers(groups, policy)).toEqual(['PerplexityBot'])
   })
 
+  it('yields when a blocked wildcard group sets its own Content-Signal', () => {
+    const groups: Array<Record<string, unknown>> = [
+      {
+        userAgent: ['*'],
+        disallow: ['/'],
+        contentSignal: ['search=no, ai-train=no'],
+      },
+      {
+        userAgent: ['Googlebot'],
+        disallow: [''],
+      },
+    ]
+    const policy = resolveContentSignalPolicy(undefined)
+
+    applyContentSignalPolicy(groups, policy)
+
+    expect(groups[0]?.contentSignal).toEqual(['search=no, ai-train=no'])
+    expect(groups[1]?.contentSignal).toBeUndefined()
+  })
+
   it('ignores non-AI crawlers and respects default yield when only a named group sets Content-Signal', () => {
     expect(findBlockedAiCrawlers([
       {
