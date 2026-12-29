@@ -152,6 +152,12 @@ const AI_CRAWLERS: readonly AiCrawlerSpec[] = [
   },
 ]
 
+const AI_TRAINING_CRAWLERS = new Set(
+  AI_CRAWLERS
+    .filter(crawler => crawler.permissions.includes('aiTrain'))
+    .map(crawler => crawler.name.toLowerCase()),
+)
+
 function hasContentSignal(value: unknown): boolean {
   if (Array.isArray(value))
     return value.some(Boolean)
@@ -243,12 +249,13 @@ function parseSignalEntries(value: unknown): Partial<SignalPermissions> {
     const trimmed = line.trim()
     if (!trimmed)
       return
-    const spaceIndex = trimmed.search(/\s/)
-    const expr = trimmed.startsWith('/')
-      ? (spaceIndex === -1
-          ? ''
-          : trimmed.slice(spaceIndex + 1).trim())
-      : trimmed
+    let expr = trimmed
+    if (trimmed.startsWith('/')) {
+      const spaceIndex = trimmed.search(/\s/)
+      if (spaceIndex === -1 || trimmed.slice(0, spaceIndex) !== '/')
+        return
+      expr = trimmed.slice(spaceIndex + 1).trim()
+    }
     for (const part of expr.split(',')) {
       const [key, val] = part.split('=')
       if (key && val)
@@ -368,20 +375,25 @@ export function findBlockedAiCrawlers(groups: ReadonlyArray<RobotsGroup>, policy
 export function formatBlockedAiCrawlersWarning(
   crawlers: readonly string[],
   policy: ContentSignalPolicy,
-  options?: { blockAiBots?: boolean | 'training' },
+  options?: {
+    blockAiBots?: boolean | 'training'
+    groups?: ReadonlyArray<RobotsGroup>
+  },
 ): string {
   const list = crawlers.join(', ')
-  const allowsAiTrain = policy._tag === 'Configured' && parseSignalEntries(policy.contentSignal).aiTrain === true
+  const sitePermissions = resolveSitePermissions(options?.groups ?? [], policy)
+  const allowsAiTrain = sitePermissions.aiTrain
+    || crawlers.some(crawler => AI_TRAINING_CRAWLERS.has(crawler.toLowerCase()))
   if (allowsAiTrain) {
     return [
       `robots.txt blocks AI crawlers that Content-Signal allows: ${list}.`,
-      'To allow these crawlers, remove their Disallow: / rules from robots.txt or robots.groups.',
-      'To update or disable Content-Signal, change aiReady.contentSignal in nuxt.config.ts.',
+      'To allow these crawlers, remove their Disallow: / rules or set a matching Content-Signal on their group.',
+      'To update Content-Signal, change aiReady.contentSignal or the Content-Signal directive in robots.txt.',
     ].join('\n  ')
   }
   const fix = options?.blockAiBots === true
     ? 'robots.blockAiBots: true blocks AI search and retrieval crawlers. Set robots: { blockAiBots: \'training\' } to block only training crawlers.'
-    : 'To allow these crawlers, remove their Disallow: / rules. Set robots: { blockAiBots: \'training\' } to block only training crawlers.'
+    : 'To allow these crawlers, remove their Disallow: / rules or set a matching Content-Signal on their group.'
   return [
     `robots.txt blocks AI crawlers that Content-Signal allows: ${list}.`,
     fix,

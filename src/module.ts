@@ -467,6 +467,7 @@ export default defineNuxtModule<ModuleOptions>({
           return
         const warning = formatBlockedAiCrawlersWarning(blocked, contentSignalPolicy, {
           blockAiBots: robotsConfig.blockAiBots,
+          groups: robotsConfig.groups,
         })
         if (!emittedRobotsWarnings.has(warning)) {
           emittedRobotsWarnings.add(warning)

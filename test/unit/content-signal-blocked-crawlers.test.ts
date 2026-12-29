@@ -303,6 +303,41 @@ describe('findBlockedAiCrawlers', () => {
       },
     ], resolveContentSignalPolicy(undefined))).toEqual(['OAI-SearchBot'])
   })
+
+  it('ignores non-root path-scoped Content-Signal lines when resolving site-wide permissions', () => {
+    const groups = [
+      {
+        userAgent: ['*'],
+        disallow: [''],
+        contentSignal: ['search=yes, ai-input=yes', '/private/ search=no, ai-input=no'],
+      },
+      {
+        userAgent: ['OAI-SearchBot', 'ChatGPT-User'],
+        disallow: ['/'],
+      },
+    ]
+
+    expect(findBlockedAiCrawlers(groups, resolveContentSignalPolicy(undefined))).toEqual([
+      'OAI-SearchBot',
+      'ChatGPT-User',
+    ])
+
+    const rootScopedGroups = [
+      {
+        userAgent: ['*'],
+        disallow: [''],
+        contentSignal: ['/ search=yes, ai-input=no', '/docs/ search=no, ai-input=yes'],
+      },
+      {
+        userAgent: ['OAI-SearchBot', 'ChatGPT-User'],
+        disallow: ['/'],
+      },
+    ]
+
+    expect(findBlockedAiCrawlers(rootScopedGroups, resolveContentSignalPolicy(undefined))).toEqual([
+      'OAI-SearchBot',
+    ])
+  })
 })
 
 describe('formatBlockedAiCrawlersWarning', () => {
@@ -328,5 +363,52 @@ describe('formatBlockedAiCrawlersWarning', () => {
     expect(warning).toContain('GPTBot')
     expect(warning).not.toContain(`blockAiBots: 'training'`)
     expect(warning).toContain('aiReady.contentSignal')
+  })
+
+  it('omits blockAiBots training suggestion when ai-train=yes comes from robots.txt', () => {
+    const groups = [
+      {
+        userAgent: ['*'],
+        disallow: [''],
+        contentSignal: ['ai-train=yes, search=yes, ai-input=yes'],
+      },
+      {
+        userAgent: ['GPTBot', 'CCBot'],
+        disallow: ['/'],
+      },
+    ]
+    const policy = resolveContentSignalPolicy(undefined)
+    const blocked = findBlockedAiCrawlers(groups, policy)
+
+    expect(blocked).toEqual(['GPTBot', 'CCBot'])
+
+    const warning = formatBlockedAiCrawlersWarning(blocked, policy, {
+      blockAiBots: 'training',
+      groups,
+    })
+
+    expect(warning).toContain('GPTBot, CCBot')
+    expect(warning).not.toContain(`blockAiBots: 'training'`)
+    expect(warning).toContain('robots.txt')
+
+    const searchOnlyWarning = formatBlockedAiCrawlersWarning(['OAI-SearchBot'], policy, {
+      blockAiBots: true,
+      groups,
+    })
+
+    expect(searchOnlyWarning).not.toContain(`blockAiBots: 'training'`)
+  })
+
+  it('does not suggest blockAiBots training mode for manual bot blocks', () => {
+    const warning = formatBlockedAiCrawlersWarning(
+      ['OAI-SearchBot'],
+      resolveContentSignalPolicy(undefined),
+    )
+
+    expect(warning).toContain('OAI-SearchBot')
+    expect(warning).not.toContain(`blockAiBots: 'training'`)
+    expect(warning).toContain('Disallow: /')
+    expect(warning).toContain('Content-Signal')
+    expect(warning).toContain('aiReady: { contentSignal: false }')
   })
 })
