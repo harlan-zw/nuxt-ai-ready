@@ -407,8 +407,8 @@ describe('formatBlockedAiCrawlersWarning', () => {
 
     expect(warning).toContain('OAI-SearchBot')
     expect(warning).not.toContain(`blockAiBots: 'training'`)
-    expect(warning).toContain('Disallow: /')
-    expect(warning).toContain('Content-Signal')
+    expect(warning).toContain('Remove their Disallow: / rules to allow them.')
+    expect(warning).toContain('If the block is intentional, set a matching Content-Signal on their group.')
     expect(warning).toContain('aiReady: { contentSignal: false }')
   })
 })

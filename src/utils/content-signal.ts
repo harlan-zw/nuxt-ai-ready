@@ -384,16 +384,17 @@ export function formatBlockedAiCrawlersWarning(
   const sitePermissions = resolveSitePermissions(options?.groups ?? [], policy)
   const allowsAiTrain = sitePermissions.aiTrain
     || crawlers.some(crawler => AI_TRAINING_CRAWLERS.has(crawler.toLowerCase()))
+  const manualFix = 'Remove their Disallow: / rules to allow them. If the block is intentional, set a matching Content-Signal on their group.'
   if (allowsAiTrain) {
     return [
       `robots.txt blocks AI crawlers that Content-Signal allows: ${list}.`,
-      'To allow these crawlers, remove their Disallow: / rules or set a matching Content-Signal on their group.',
+      manualFix,
       'To update Content-Signal, change aiReady.contentSignal or the Content-Signal directive in robots.txt.',
     ].join('\n  ')
   }
   const fix = options?.blockAiBots === true
     ? 'robots.blockAiBots: true blocks AI search and retrieval crawlers. Set robots: { blockAiBots: \'training\' } to block only training crawlers.'
-    : 'To allow these crawlers, remove their Disallow: / rules or set a matching Content-Signal on their group.'
+    : manualFix
   return [
     `robots.txt blocks AI crawlers that Content-Signal allows: ${list}.`,
     fix,
