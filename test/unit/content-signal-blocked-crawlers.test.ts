@@ -264,6 +264,33 @@ describe('findBlockedAiCrawlers', () => {
     }))).toEqual([])
   })
 
+  it('keeps the default wildcard Content-Signal when only a blocked named group sets one', () => {
+    const groups: Array<Record<string, unknown>> = [
+      {
+        userAgent: ['*'],
+        disallow: [''],
+      },
+      {
+        userAgent: ['OAI-SearchBot'],
+        disallow: ['/'],
+        contentSignal: ['search=no, ai-input=no'],
+      },
+      {
+        userAgent: ['PerplexityBot'],
+        disallow: ['/'],
+      },
+    ]
+    const policy = resolveContentSignalPolicy(undefined)
+
+    expect(findBlockedAiCrawlers(groups, policy)).toEqual(['PerplexityBot'])
+
+    applyContentSignalPolicy(groups, policy)
+
+    expect(groups[0]?.contentSignal).toEqual(['search=yes, ai-input=yes'])
+    expect(groups[1]?.contentSignal).toEqual(['search=no, ai-input=no'])
+    expect(findBlockedAiCrawlers(groups, policy)).toEqual(['PerplexityBot'])
+  })
+
   it('ignores non-AI crawlers and respects default yield when only a named group sets Content-Signal', () => {
     expect(findBlockedAiCrawlers([
       {

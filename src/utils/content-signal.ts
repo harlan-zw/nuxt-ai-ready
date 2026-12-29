@@ -293,7 +293,7 @@ function resolveSitePermissions(groups: ReadonlyArray<RobotsGroup>, policy: Cont
       }
     }
     case 'Default': {
-      if (!groups.some(group => hasContentSignal(group.contentSignal)))
+      if (!groups.some(group => !blocksWholeSite(group) && hasContentSignal(group.contentSignal)))
         return { search: true, aiInput: true, aiTrain: false }
       const merged: Partial<SignalPermissions> = {}
       for (const group of groups) {
@@ -430,7 +430,7 @@ export function applyContentSignalPolicy(groups: RobotsGroup[], policy: ContentS
     case 'Disabled':
       return
     case 'Default': {
-      if (groups.some(group => hasContentSignal(group.contentSignal)))
+      if (groups.some(group => !blocksWholeSite(group) && hasContentSignal(group.contentSignal)))
         return
       wildcardGroup(groups).contentSignal = [DEFAULT_CONTENT_SIGNAL]
       for (const named of namedGroups(groups))
